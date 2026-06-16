@@ -1,192 +1,137 @@
 # Props-bilan-profil-kartochkasi
-Mana React komponentlari va ularni App komponentida qanday ishlatish bo'yicha to'liq kod namunalari.
+Mana siz so'ragan barcha React state amaliyotlari, patternlar va ko'p uchraydigan xatolikning tushuntirishi.
 
-Bu yerda keltirilgan barcha komponentlar React loyihangizda toza va qayta ishlatiladigan (reusable) tuzilmani hosil qiladi.
-
-1. Komponentlar Kodlari
-Layout.jsx (children prop bilan)
-Bu komponent sahifaning umumiy ko'rinishini (masalan, chekka joylar va markazlashtirish) boshqaradi.
+1. Komponentlar Amaliyoti
+Counter.jsx (Functional Update bilan)
+Bu yerda oddiy oshirish o'rniga setSon(prev => prev + 1) functional update usulidan foydalanilgan. Bu usul asinxron amallarda yoki ketma-ket bir nechta yangilanishda doimo eng oxirgi va to'g'ri state qiymati bilan ishlashni ta'minlaydi.
 
 JavaScript
-import React from 'react';
+import React, { useState } from 'react';
 
-export default function Layout({ children }) {
+export default function Counter() {
+  const [son, setSon] = useState(0);
+
   return (
-    <div style={{
-      maxWidth: '1200px',
-      margin: '0 auto',
-      padding: '20px',
-      fontFamily: 'sans-serif',
-      backgroundColor: '#f5f5f5',
-      minHeight: '100vh'
-    }}>
-      <header style={{ marginBottom: '30px', textAlign: 'center' }}>
-        <h2>Mening React Loyiham</h2>
-      </header>
-      <main>{children}</main>
+    <div style={{ padding: '20px', border: '1px solid #ccc', borderRadius: '8px', margin: '10px' }}>
+      <h3>1. Counter: {son}</h3>
+      {/* Functional update misollari */}
+      <button onClick={() => setSon(s => s + 1)}>+</button>
+      <button onClick={() => setSon(s => s - 1)} style={{ margin: '0 10px' }}>-</button>
+      <button onClick={() => setSon(0)}>Reset</button>
     </div>
   );
 }
-Card.jsx (Default props bilan)
-rang propsiga qiymat berilmasa, u avtomatik ravishda 'kok' (ko'k) rangni oladi.
+DarkModeSwitch.jsx (useToggle Pattern)
+Boolean qiymatni (true/false) teskarisiga o'zgartirish (toggle) patterni. Bunda ham functional update (v => !v) ishlatish eng xavfsiz yo'ldir.
 
 JavaScript
-import React from 'react';
+import React, { useState } from 'react';
 
-export default function Card({ sarlavha, matn, rang = 'kok' }) {
-  // Ranglar palitrasi
-  const ranglar = {
-    kok: '#3b82f6',
-    yashil: '#10b981',
-    qizil: '#ef4444',
-    sariq: '#f59e0b'
-  };
+export default function DarkModeSwitch() {
+  const [isDark, setIsDark] = useState(false);
 
-  const tanlanganRang = ranglar[rang] || ranglar.kok;
+  const toggle = () => setIsDark(prev => !prev);
 
   return (
-    <div style={{
-      border: `2px solid ${tanlanganRang}`,
+    <div style={{ 
+      padding: '20px', 
+      backgroundColor: isDark ? '#333' : '#fff', 
+      color: isDark ? '#fff' : '#333',
+      border: '1px solid #ccc', 
       borderRadius: '8px',
-      padding: '20px',
-      margin: '10px',
-      backgroundColor: '#fff',
-      boxShadow: '0 4px 6px rgba(0,0,0,0.1)',
-      flex: '1 1 250px'
+      margin: '10px' 
     }}>
-      <h3 style={{ color: tanlanganRang, marginTop: 0 }}>{sarlavha}</h3>
-      <p style={{ color: '#555' }}>{matn}</p>
+      <h3>2. Dark Mode Switch</h3>
+      <p>Hozirgi rejim: {isDark ? 'Tungi' : 'Kunduzgi'}</p>
+      <button onClick={toggle}>Rejimni o'zgartirish</button>
     </div>
   );
 }
-Tugma.jsx (Funksiya prop bilan)
-JavaScript
-import React from 'react';
-
-export default function Tugma({ label, onClick }) {
-  return (
-    <button 
-      onClick={onClick}
-      style={{
-        padding: '10px 20px',
-        backgroundColor: '#4f46e5',
-        color: 'white',
-        border: 'none',
-        borderRadius: '5px',
-        cursor: 'pointer',
-        fontSize: '16px',
-        margin: '10px 0'
-      }}
-    >
-      {label}
-    </button>
-  );
-}
-Input.jsx (Rest props bilan)
-...rest orqali placeholder, type, value kabi istalgan qo'shimcha input atributlarini qabul qiladi.
+SalomLogin.jsx (Controlled Input)
+Input qiymati React state-iga bog'lab qo'yiladi (value={ism}). Inputga yozilgan har bir belgi onChange orqali state-ni yangilaydi va UI-da aks etadi.
 
 JavaScript
-import React from 'react';
+import React, { useState } from 'react';
 
-export default function Input({ label, ...rest }) {
+export default function SalomLogin() {
+  const [ism, setIsm] = useState('');
+
   return (
-    <div style={{ marginBottom: '15px', display: 'flex', flexDirection: 'column', maxWidth: '300px' }}>
-      <label style={{ marginBottom: '5px', fontWeight: 'bold' }}>{label}</label>
+    <div style={{ padding: '20px', border: '1px solid #ccc', borderRadius: '8px', margin: '10px' }}>
+      <h3>3. Salom Login (Controlled Input)</h3>
       <input 
-        style={{
-          padding: '8px',
-          borderRadius: '4px',
-          border: '1px solid #ccc',
-          fontSize: '14px'
-        }}
-        {...rest} 
+        type="text" 
+        value={ism} 
+        onChange={(e) => setIsm(e.target.value)} 
+        placeholder="Ismingizni kiriting"
       />
+      {ism && <h4>Salom, {ism}!</h4>}
     </div>
   );
 }
-2. App.jsx ichida komponentlarni birlashtirish
-Barcha yaratilgan komponentlarni App ichida ishlatamiz. Card komponentidan 4 ta har xil holatda foydalanilgan.
+TodoOddiy.jsx (Array State)
+Massivga yangi element qo'shishda massivni to'g'ridan-to'g'ri push qilib bo'lmaydi. Buning o'rniga spread (...) operatori yordamida yangi massiv yaratiladi.
 
 JavaScript
-import React from 'react';
-import Layout from './Layout';
-import Card from './Card';
-import Tugma from './Tugma';
-import Input from './Input';
+import React, { useState } from 'react';
 
-export default function App() {
-  const xabarBer = () => {
-    alert("Tugma muvaffaqiyatli bosildi!");
+export default function TodoOddiy() {
+  const [todos, setTodos] = useState([]);
+  const [input, setInput] = useState('');
+
+  const qo'shish = () => {
+    if (input.trim() === '') return;
+    // Eski massiv elementlarini yoyib (...), oxiriga yangisini qo'shamiz
+    setTodos([...todos, input]);
+    setInput(''); // Inputni tozalash
   };
 
   return (
-    <Layout>
-      {/* Input va Tugma bo'limi */}
-      <section style={{ backgroundColor: '#fff', padding: '20px', borderRadius: '8px', marginBottom: '30px' }}>
-        <h3>Forma elementlari wrapperlari</h3>
-        <Input label="Foydalanuvchi nomi" type="text" placeholder="Ismingizni kiriting..." />
-        <Input label="Parol" type="password" placeholder="Min 6 ta belgi" />
-        <Tugma label="Yuborish" onClick={xabarBer} />
-      </section>
-
-      {/* Turli xil Card-lar joylashgan bo'lim */}
-      <h3>Bizning Kartalar (Card)</h3>
-      <div style={{ display: 'flex', flexWrap: 'wrap', gap: '15px' }}>
-        
-        {/* Default rangli Card (ko'k bo'ladi) */}
-        <Card 
-          sarlavha="Standart Karta" 
-          matn="Bu kartaga rang berilmadi, shuning uchun default holatda ko'k rangda chiqdi." 
-        />
-
-        {/* Yashil rangli Card */}
-        <Card 
-          sarlavha="Muvaffaqiyat" 
-          matn="Amaliyot muvaffaqiyatli yakunlandi. Yashil rangli karta ko'rinishi." 
-          rang="yashil" 
-        />
-
-        {/* Qizil rangli Card */}
-        <Card 
-          sarlavha="Xatolik!" 
-          matn="Tizimda kutilmagan xatolik yuz berdi. Iltimos qayta urinib ko'ring." 
-          rang="qizil" 
-        />
-
-        {/* Sariq rangli Card */}
-        <Card 
-          sarlavha="Ogohlantirish" 
-          matn="Diqqat qiling, parolingiz muddati yaqin orada tugaydi." 
-          rang="sariq" 
-        />
-
-      </div>
-    </Layout>
+    <div style={{ padding: '20px', border: '1px solid #ccc', borderRadius: '8px', margin: '10px' }}>
+      <h3>4. Oddiy Todo (Array State)</h3>
+      <input value={input} onChange={(e) => setInput(e.target.value)} placeholder="Yangi vazifa..." />
+      <button onClick={qo'shish} style={{ marginLeft: '10px' }}>Qo'shish</button>
+      
+      <ul>
+        {todos.map((todo, index) => (
+          <li key={index}>{todo}</li>
+        ))}
+      </ul>
+    </div>
   );
 }
-3. Ekran ko'rinishi (Screenshot o'rniga vizual struktura)
-Kod brauzerda ishga tushganda sahifa taxminan quyidagicha ko'rinishga ega bo'ladi:
+2. Object State-ni Spread bilan yangilash misoli
+React-da object state-ni yangilayotganda, o'zgarmagan kalitlarni (property) saqlab qolish uchun ... (spread) operatoridan foydalanish shart. Aks holda, yozilmagan kalitlar o'chib ketadi.
 
-Plaintext
-+-------------------------------------------------------------------------+
-|                          Mening React Loyiham                           |
-+-------------------------------------------------------------------------+
-|                                                                         |
-|  [ Forma elementlari wrapperlari ]                                      |
-|  Foydalanuvchi nomi                                                     |
-|  [ Ismingizni kiriting...       ]                                       |
-|  Parol                                                                  |
-|  [ ************ ]                                       |
-|  [ Yuborish ]                                                           |
-|                                                                         |
-|-------------------------------------------------------------------------|
-|  Bizning Kartalar (Card)                                                |
-|                                                                         |
-|  +-------------------+  +-------------------+  +-------------------+    |
-|  | Standart Karta    |  | Muvaffaqiyat      |  | Xatolik!          |    |
-|  | (Ko'k hoshiya)    |  | (Yashil hoshiya)  |  | (Qizil hoshiya)   |    |
-|  | Bu kartaga rang   |  | Amaliyot muvaffaq |  | Tizimda kutilma   |    |
-|  | berilmadi...      |  | iyatli yakunlandi |  | gan xatolik...    |    |
-|  +-------------------+  +-------------------+  +-------------------+    |
-|                                                                         |
-+-------------------------------------------------------------------------+
+JavaScript
+const [user, setUser] = useState({ name: 'Ali', age: 20, City: 'Toshkent' });
+
+// Faqat yoshni yangilash, ism va shaharni saqlab qolish:
+setUser(prevUser => ({
+  ...prevUser, // eski name va city shu yerga ko'chadi
+  age: 21      // faqat age yangilanadi
+}));
+3. Ataylab xato: onClick={setSon(son + 1)} va uning sababi
+Yangi o'rganuvchilar ko'p yo'l qo'yadigan xatolardan biri tugmaga hodisani bunday biriktirishdir:
+
+JavaScript
+// XATO KOD! (Infinite Loop - Cheksiz siklga olib keladi)
+<button onClick={setSon(son + 1)}>Oshirish</button>
+Nima uchun bu xato va nima sodir bo'ladi?
+Darhol ishga tushish (Immediate Execution): JavaScript qoidasiga ko'ra, qavslar () funksiyani darhol chaqirishni anglatadi. Komponent ilk bor render bo'layotganda, React onClick ichidagi setSon(son + 1) ni ko'radi va tugma bosilishini kutmasdan, funksiyani o'sha zahoti ishga tushirib yuboradi.
+
+Cheksiz sikl (Infinite Loop): * Komponent render bo'ldi -> setSon darhol bajariildi -> State o'zgardi.
+
+State o'zgargani uchun React komponentni qayta render qiladi.
+
+Qayta renderda setSon yana darhol bajariladi -> State yana o'zgaradi -> Yana render...
+
+Natijada brauzer qotib qoladi va konsolda "Too many re-renders. React limits the number of renders to prevent an infinite loop." xatoligi chiqadi.
+
+To'g'ri yozilish usuli:
+onClick ichiga funksiyaning bajarilgan natijasini emas, funksiyaning o'zini (g'oya sifatida) berish kerak. Buning uchun anonim arrow funksiyadan foydalaniladi:
+
+JavaScript
+// TO'G'RI KOD
+<button onClick={() => setSon(son + 1)}>Oshirish</button>
+Bu ko'rinishda setSon darhol ishlamaydi, balki "Tugma bosilgandagina mana shu ichkaridagi funksiyani ishga tushir" degan buyruqqa aylanadi.
